@@ -1,0 +1,380 @@
+{
+  "name": "Daily Placement Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "10000000-0000-0000-0000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "id": "10000000-0000-0000-0000-000000000002",
+      "name": "Cron Trigger (9 AM Daily)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        250,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "PlacementAgent",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "list"
+        },
+        "options": {}
+      },
+      "id": "10000000-0000-0000-0000-000000000003",
+      "name": "Google Sheets - Read Student Database",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        500,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "10000000-0000-0000-0000-000000000004",
+      "name": "Loop Over Students",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        720,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={{$env.GEMINI_API_KEY}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": \"Generate 1 easy aptitude question along with its answer for campus placement. Include Question, Answer, and Brief Explanation.\"\n        }\n      ]\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "10000000-0000-0000-0000-000000000005",
+      "name": "Gemini API - Aptitude Question",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={{$env.GEMINI_API_KEY}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": \"Generate 1 easy coding problem for CSE freshers. Include Title, Input example, Output example, and brief explanation.\"\n        }\n      ]\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "10000000-0000-0000-0000-000000000006",
+      "name": "Gemini API - Coding Question",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={{$env.GEMINI_API_KEY}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": \"Give 1 practical interview tip for campus placement preparation (technical/HR).\"\n        }\n      ]\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "10000000-0000-0000-0000-000000000007",
+      "name": "Gemini API - Interview Tip",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={{$env.GEMINI_API_KEY}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": \"Provide 1 inspiring motivational quote for hard-working engineering students preparing for job placements.\"\n        }\n      ]\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "10000000-0000-0000-0000-000000000008",
+      "name": "Gemini API - Motivational Quote",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const student = $('Loop Over Students').item.json;\nconst aptitude = $('Gemini API - Aptitude Question').item.json.candidates[0].content.parts[0].text;\nconst coding = $('Gemini API - Coding Question').item.json.candidates[0].content.parts[0].text;\nconst tip = $('Gemini API - Interview Tip').item.json.candidates[0].content.parts[0].text;\nconst quote = $('Gemini API - Motivational Quote').item.json.candidates[0].content.parts[0].text;\n\nconst today = new Date().toISOString().split('T')[0];\n\nconst emailHtml = `\n<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f4f6f9; padding: 20px; color: #333; }\n    .container { max-width: 600px; background: #ffffff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }\n    .header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0; }\n    .section { margin: 20px 0; padding: 15px; border-left: 4px solid #2a5298; background: #f8fafc; border-radius: 4px; }\n    .quote-box { background: #eef2ff; padding: 15px; border-radius: 8px; font-style: italic; color: #3730a3; margin: 20px 0; }\n    .footer { text-align: center; margin-top: 30px; font-size: 12px; color: #777; }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <div class=\"header\">\n      <h2>🎯 Daily Placement Preparation Assistant</h2>\n      <p>Targeting Placement Success | CSE-AI Agent</p>\n    </div>\n    \n    <p>Hello <strong>${student.Name || 'Student'}</strong>,</p>\n    <p>Here is your customized daily preparation kit for <strong>${today}</strong>:</p>\n    \n    <div class=\"section\">\n      <h3>📊 Today's Aptitude Question</h3>\n      <pre style=\"white-space: pre-wrap; font-family: inherit;\">${aptitude}</pre>\n    </div>\n    \n    <div class=\"section\">\n      <h3>💻 Today's Coding Question</h3>\n      <pre style=\"white-space: pre-wrap; font-family: inherit;\">${coding}</pre>\n    </div>\n    \n    <div class=\"section\">\n      <h3>💡 Interview Tip of the Day</h3>\n      <p>${tip}</p>\n    </div>\n    \n    <div class=\"quote-box\">\n      🌟 <strong>Motivational Quote:</strong><br/>\n      \"${quote}\"\n    </div>\n    \n    <div class=\"footer\">\n      <p>Sent automatically by AI Placement Preparation Agent • Built with n8n & Gemini AI</p>\n    </div>\n  </div>\n</body>\n</html>\n`;\n\nreturn {\n  json: {\n    Name: student.Name,\n    Email: student.Email,\n    Date: today,\n    Aptitude: aptitude,\n    Coding: coding,\n    InterviewTip: tip,\n    MotivationalQuote: quote,\n    EmailSubject: `Today's Placement Preparation - ${today}`,\n    EmailBody: emailHtml\n  }\n};"
+      },
+      "id": "10000000-0000-0000-0000-000000000009",
+      "name": "Process Response & Construct Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "PlacementAgent",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "list"
+        },
+        "columnToMatchOn": "Email",
+        "valueToMatchOn": "={{ $json.Email }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "column": "Date",
+              "value": "={{ $json.Date }}"
+            },
+            {
+              "column": "Aptitude",
+              "value": "={{ $json.Aptitude }}"
+            },
+            {
+              "column": "Coding",
+              "value": "={{ $json.Coding }}"
+            },
+            {
+              "column": "Interview Tip",
+              "value": "={{ $json.InterviewTip }}"
+            }
+          ]
+        }
+      },
+      "id": "10000000-0000-0000-0000-000000000010",
+      "name": "Google Sheets - Update Record",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "={{ $json.EmailSubject }}",
+        "message": "={{ $json.EmailBody }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "10000000-0000-0000-0000-000000000011",
+      "name": "Gmail Service - Send Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1460,
+        500
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Read Student Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cron Trigger (9 AM Daily)": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Read Student Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets - Read Student Database": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Students",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Students": {
+      "main": [
+        [
+          {
+            "node": "Gemini API - Aptitude Question",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gemini API - Coding Question",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gemini API - Interview Tip",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gemini API - Motivational Quote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini API - Aptitude Question": {
+      "main": [
+        [
+          {
+            "node": "Process Response & Construct Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini API - Coding Question": {
+      "main": [
+        [
+          {
+            "node": "Process Response & Construct Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini API - Interview Tip": {
+      "main": [
+        [
+          {
+            "node": "Process Response & Construct Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini API - Motivational Quote": {
+      "main": [
+        [
+          {
+            "node": "Process Response & Construct Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Response & Construct Email": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Update Record",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gmail Service - Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

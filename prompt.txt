@@ -1,0 +1,77 @@
+===================================================================
+AI PLACEMENT PREPARATION AGENT - MASTER PROMPT TEMPLATES
+===================================================================
+
+-------------------------------------------------------------------
+1. APTITUDE QUESTION PROMPT
+-------------------------------------------------------------------
+Generate 1 beginner-to-intermediate level Aptitude Question for campus placement preparation (Topics: Quantitative Aptitude, Logical Reasoning, Verbal Ability).
+
+Respond strictly in the following JSON format:
+{
+  "question": "Clear problem statement with detailed numbers",
+  "options": ["A) ...", "B) ...", "C) ...", "D) ..."],
+  "answer": "Correct Option with step-by-step mathematical explanation"
+}
+
+-------------------------------------------------------------------
+2. CODING QUESTION PROMPT
+-------------------------------------------------------------------
+Generate 1 basic coding interview problem suitable for CSE freshers (Topics: Arrays, Strings, Searching, Sorting, Two Pointers).
+
+Respond strictly in the following JSON format:
+{
+  "title": "Problem Title",
+  "description": "Clear problem statement describing input and expected output",
+  "sample_input": "Example input array or string",
+  "sample_output": "Expected output format",
+  "explanation": "Brief walkthrough of the logic",
+  "solution_cpp": "Optimal C++ code implementation",
+  "solution_python": "Optimal Python code implementation"
+}
+
+-------------------------------------------------------------------
+3. INTERVIEW TIP PROMPT
+-------------------------------------------------------------------
+Provide 1 actionable, professional technical or HR interview tip for campus placement candidates.
+
+Respond strictly in the following JSON format:
+{
+  "category": "HR / Technical / Behavioral / Body Language",
+  "tip_title": "Short title of the tip",
+  "detailed_advice": "2-3 sentences explaining how to apply this tip effectively during an interview."
+}
+
+-------------------------------------------------------------------
+4. MOTIVATIONAL QUOTE PROMPT
+-------------------------------------------------------------------
+Provide 1 inspiring motivational quote focused on consistency, hard work, success, and continuous learning.
+
+Respond strictly in the following JSON format:
+{
+  "quote": "Quote text here...",
+  "author": "Author Name"
+}
+
+-------------------------------------------------------------------
+5. RESUME ATS EVALUATION PROMPT
+-------------------------------------------------------------------
+Analyze the provided student resume text and evaluate it for campus placement readiness.
+
+Resume Text:
+{{ $json.extracted_text }}
+
+Provide evaluation in the following JSON format:
+{
+  "ats_score": 85,
+  "detected_skills": ["C++", "Python", "Data Structures", "n8n", "Docker"],
+  "weaknesses": [
+    "Lack of quantified project achievements (e.g. percentages, numbers)",
+    "Missing GitHub link on header"
+  ],
+  "recommendations": [
+    "Add metrics to your project descriptions",
+    "Include relevant coursework in CSE-AI"
+  ],
+  "summary": "Overall feedback summary..."
+}

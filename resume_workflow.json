@@ -1,0 +1,119 @@
+{
+  "name": "Resume Feedback Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "resume-upload",
+        "options": {}
+      },
+      "id": "11111111-2222-3333-4444-555555555555",
+      "name": "Webhook - Resume Upload",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "data"
+      },
+      "id": "22222222-3333-4444-5555-666666666666",
+      "name": "Extract PDF Text",
+      "type": "n8n-nodes-base.readPDF",
+      "typeVersion": 1,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "={{ $env.GEMINI_API_KEY }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [{\n    \"parts\": [{\n      \"text\": \"Analyze this tech resume and output ATS feedback:\\n\\nSkills Identified:\\nWeaknesses:\\nSuggestions:\\nATS Score (0-100):\\n\\nResume Content:\\n\" + JSON.stringify($json.text)\n    }]\n  }]\n}",
+        "options": {}
+      },
+      "id": "33333333-4444-5555-6666-777777777777",
+      "name": "Gemini API - Analyze Resume",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.body.email || 'student@example.com' }}",
+        "subject": "Detailed Resume & ATS Feedback Report",
+        "message": "=Hello Student,\n\nHere is your AI-Powered Resume Feedback Report:\n\n=======================================\n📄 RESUME ATS ANALYSIS & FEEDBACK\n=======================================\n\n{{ $("Gemini API - Analyze Resume").item.json.candidates[0].content.parts[0].text }}\n\n---------------------------------------\nKeep refining your resume to boost your ATS match score!\nAI Placement Assistant",
+        "options": {}
+      },
+      "id": "44444444-5555-6666-7777-888888888888",
+      "name": "Gmail - Send Feedback Report",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [940, 300],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "gmail-cred",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook - Resume Upload": {
+      "main": [
+        [
+          {
+            "node": "Extract PDF Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract PDF Text": {
+      "main": [
+        [
+          {
+            "node": "Gemini API - Analyze Resume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini API - Analyze Resume": {
+      "main": [
+        [
+          {
+            "node": "Gmail - Send Feedback Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": ["AI", "Resume", "ATS", "Gemini", "n8n"]
+}

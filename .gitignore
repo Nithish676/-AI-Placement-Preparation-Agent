@@ -1,0 +1,15 @@
+# Docker local persistent volume data
+local_data/
+*.log
+
+# Environment files containing sensitive API keys
+.env
+.env.local
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Node.js
+node_modules/
+npm-debug.log
